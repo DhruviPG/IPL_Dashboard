@@ -1,0 +1,1979 @@
+IPL ANALYTICS & PREDICTION SYSTEM
+COMPLETE 14-WEEK PROJECT REPORT
+
+======================================================================
+1. PROJECT TITLE
+======================================================================
+
+IPL Analytics & Prediction System
+
+======================================================================
+2. PROJECT OVERVIEW
+======================================================================
+
+The IPL Analytics & Prediction System is a Django-based web application
+for managing, exploring, analysing, and predicting Indian Premier League
+cricket data.
+
+The system contains two separate areas:
+
+1. User Panel
+2. Administrator Panel
+
+The user panel provides dashboards, match exploration, season insights,
+venue analysis, player statistics, cap tracking, recommendations, match
+prediction, and prediction history.
+
+The administrator panel provides complete CRUD management for cricket
+data, CSV import management, user management, prediction record
+management, database summaries, search, filters, autocomplete fields,
+and responsive administration pages.
+
+The two panels are role-isolated:
+
+- Normal users can access the analytics user panel.
+- Staff and superusers can access the Django admin panel.
+- Staff users are redirected away from the normal user panel.
+- Normal users cannot access administrator functionality.
+
+The project is implemented using Django, SQLite, HTML, CSS, Bootstrap,
+Bootstrap Icons, JavaScript, Pandas, NumPy, Scikit-learn, and Joblib.
+
+======================================================================
+3. PROJECT OBJECTIVES
+======================================================================
+
+The main objectives of the project were:
+
+- Build a complete IPL cricket analytics platform.
+- Store IPL data using a normalized relational database.
+- Provide a database-backed analytics dashboard.
+- Support match-level and delivery-level CSV imports.
+- Provide search, filtering, comparison, and chart features.
+- Implement machine-learning match outcome prediction.
+- Create a transparent player recommendation feature.
+- Provide prediction history for authenticated users.
+- Create separate user and administrator experiences.
+- Implement authentication and role-based access control.
+- Build a professional responsive web interface.
+- Provide complete Django admin CRUD functionality.
+- Test the system using automated tests and Django checks.
+
+======================================================================
+4. TECHNOLOGIES USED
+======================================================================
+
+Backend:
+
+- Python 3.14.2
+- Django 5.2.18
+- SQLite
+- Django ORM
+- Django Authentication
+- Django Admin
+
+Data processing:
+
+- Pandas
+- NumPy
+- Python CSV module
+- Django transactions
+
+Machine learning:
+
+- Scikit-learn
+- Logistic Regression
+- OneHotEncoder
+- ColumnTransformer
+- Pipeline
+- Joblib
+
+Frontend:
+
+- HTML5
+- CSS3
+- Bootstrap 5
+- Bootstrap Icons
+- JavaScript
+- Chart.js
+- Responsive CSS media queries
+
+Testing and validation:
+
+- Django TestCase
+- Django system checks
+- Browser-based validation
+- Responsive viewport testing
+- Authentication and authorization tests
+
+Dependency file:
+
+- requirements.txt
+
+======================================================================
+5. PROJECT ARCHITECTURE
+======================================================================
+
+The project follows the Django Model-View-Template architecture.
+
+User Browser
+    |
+    v
+Django URL Routing
+    |
+    v
+Views and Access Control
+    |
+    +----------------------+
+    |                      |
+    v                      v
+SQLite Database       Machine Learning Pipeline
+    |                      |
+    v                      v
+Templates             Model Artifacts
+    |
+    v
+HTML, CSS, JavaScript Interface
+
+Important project files:
+
+- config/settings.py
+  Django project configuration, installed apps, middleware, database,
+  templates, static files, and authentication settings.
+
+- config/urls.py
+  Main URL routing for user pages, login, registration, logout, password
+  management, data import, and Django admin.
+
+- analytics/models.py
+  Database models for teams, players, venues, seasons, matches,
+  deliveries, imports, and predictions.
+
+- analytics/views.py
+  User-panel views, authentication, CSV imports, analytics, prediction,
+  recommendation logic, and access isolation.
+
+- analytics/admin.py
+  Django admin registrations, list displays, search fields, filters,
+  autocomplete fields, read-only fields, and date hierarchy.
+
+- analytics/ml.py
+  Machine-learning model training, artifact persistence, and prediction.
+
+- analytics/tests.py
+  Automated authentication, access-control, dashboard, import,
+  recommendation, and admin tests.
+
+======================================================================
+6. DATABASE DESIGN
+======================================================================
+
+The database was designed using normalized Django models.
+
+TEAM
+----
+Stores IPL team information.
+
+Fields:
+
+- name
+- short_name
+
+The team name is unique.
+
+PLAYER
+------
+Stores player information.
+
+Fields:
+
+- name
+- team
+
+A player can optionally be associated with a team.
+
+VENUE
+-----
+Stores stadium and city information.
+
+Fields:
+
+- name
+- city
+
+SEASON
+------
+Stores IPL season years.
+
+Fields:
+
+- year
+
+Each season year is unique and indexed.
+
+MATCH
+-----
+Stores match-level information.
+
+Fields:
+
+- external_id
+- season
+- date
+- venue
+- team1
+- team2
+- toss_winner
+- toss_decision
+- winner
+- player_of_match
+- result
+- created_at
+
+Indexes:
+
+- season and date
+- winner
+
+DELIVERY
+--------
+Stores ball-by-ball information.
+
+Fields:
+
+- match
+- innings
+- over
+- ball
+- batter
+- bowler
+- batting_team
+- batsman_runs
+- extra_runs
+- total_runs
+- is_wicket
+
+Delivery records support player statistics, cap calculations,
+recommendations, and detailed analytics.
+
+DATASETIMPORT
+-------------
+Tracks CSV import operations.
+
+Fields:
+
+- file_name
+- status
+- rows_processed
+- rows_rejected
+- message
+- created_by
+- created_at
+
+Possible statuses:
+
+- pending
+- success
+- failed
+
+PREDICTIONRECORD
+----------------
+Stores prediction requests and results.
+
+Fields:
+
+- user
+- prediction_type
+- inputs
+- result
+- created_at
+
+JSON fields are used so prediction inputs and results can evolve without
+requiring a database migration for every output change.
+
+======================================================================
+7. AUTHENTICATION AND ROLE ISOLATION
+======================================================================
+
+Authentication uses Django's built-in authentication framework.
+
+Normal users:
+
+- Register through the registration page.
+- Log in through the common login form.
+- Are redirected to the user dashboard.
+- Cannot access the Django admin interface.
+- Cannot use staff-only data import features.
+
+Staff users:
+
+- Are redirected to /admin/ after login.
+- Can access Django admin according to their permissions.
+- Can manage registered data.
+- Cannot access normal user analytics pages.
+
+The custom user_panel_required decorator:
+
+1. Redirects unauthenticated users to login.
+2. Redirects staff users to the access-denied page.
+3. Allows ordinary authenticated users to continue.
+
+Logout uses a CSRF-protected POST form.
+
+Password management is available to both normal users and administrators.
+The administrator header includes an account dropdown with:
+
+- Change password
+- Sign out
+
+======================================================================
+8. CSV IMPORT SYSTEM
+======================================================================
+
+The project supports two import types.
+
+MATCH IMPORT
+------------
+
+Required columns:
+
+- match_id
+- season
+- team1
+- team2
+- winner
+
+Optional values include:
+
+- venue
+- date
+- toss_decision
+
+The match importer:
+
+1. Reads the uploaded CSV.
+2. Validates the file extension.
+3. Validates the maximum file size.
+4. Checks required columns.
+5. Creates or updates teams.
+6. Creates or updates seasons.
+7. Creates or updates venues.
+8. Creates or updates matches.
+9. Counts processed and rejected rows.
+10. Stores the operation in DatasetImport.
+
+DELIVERY IMPORT
+---------------
+
+Required columns:
+
+- match_id
+- innings
+- over
+- ball
+- batter
+- bowler
+- batting_team
+- batsman_runs
+- extra_runs
+- total_runs
+- is_wicket
+
+The delivery importer:
+
+1. Finds the related match.
+2. Creates or updates teams and players.
+3. Converts numeric values.
+4. Converts wicket flags such as 1, true, and yes.
+5. Uses update_or_create to avoid duplicate deliveries.
+6. Rejects rows referencing unknown matches.
+7. Stores import results.
+
+Import safety:
+
+- Uses transaction.atomic().
+- Rejects files larger than 25 MB.
+- Validates required columns.
+- Handles invalid numeric values.
+- Tracks rejected rows.
+- Records failed imports.
+- Displays user-friendly success and error messages.
+
+======================================================================
+9. USER DASHBOARD
+======================================================================
+
+The dashboard displays live information from the database.
+
+Metrics include:
+
+- Total matches
+- Number of seasons
+- Number of teams
+- Number of venues
+
+The dashboard also provides:
+
+- Season filtering.
+- Match listings.
+- Team win aggregation.
+- Chart-based summaries.
+- Database-backed values instead of hardcoded statistics.
+
+======================================================================
+10. MATCH EXPLORER
+======================================================================
+
+The Match Explorer allows users to search matches by team name.
+
+Search fields:
+
+- Team 1
+- Team 2
+
+The page:
+
+- Accepts a query parameter.
+- Performs case-insensitive filtering.
+- Displays related teams, season, venue, and winner.
+- Limits the result set for usability.
+
+======================================================================
+11. SEASON INSIGHTS
+======================================================================
+
+Season Insights provides season-based analysis.
+
+Features include:
+
+- Season selection.
+- Match counts.
+- Team win aggregation.
+- Season comparisons.
+- Season charts.
+- Database-backed statistics.
+
+======================================================================
+12. VENUE IMPACT ANALYSIS
+======================================================================
+
+Venue Impact analyses matches according to venue.
+
+It uses:
+
+- Match venue.
+- Participating teams.
+- Match winners.
+- Match counts.
+
+It helps users understand:
+
+- Venue usage.
+- Team performance at venues.
+- Venue-level win patterns.
+- Match distribution.
+
+======================================================================
+13. HEAD-TO-HEAD ANALYSIS
+======================================================================
+
+Head-to-Head compares two selected teams.
+
+Displayed information includes:
+
+- Total matches.
+- Team 1 wins.
+- Team 2 wins.
+- Undecided matches.
+- Matching historical records.
+
+The calculation is performed through Django ORM queries.
+
+======================================================================
+14. PLAYER TRACKER
+======================================================================
+
+The Player Tracker provides player-level analysis.
+
+Batting statistics:
+
+- Runs scored.
+- Balls faced.
+- Season-wise batting totals.
+
+Bowling statistics:
+
+- Wickets.
+- Runs conceded.
+- Balls bowled.
+- Season-wise bowling totals.
+
+The calculations are based on imported delivery records.
+
+======================================================================
+15. ORANGE CAP AND PURPLE CAP
+======================================================================
+
+Orange Cap rankings use:
+
+- Total batting runs.
+- Balls faced.
+
+Purple Cap rankings use:
+
+- Total wickets.
+- Runs conceded.
+- Balls bowled.
+
+The Cap Tracker includes:
+
+- Season filters.
+- Ranked tables.
+- Charts.
+- Empty-data handling when deliveries are unavailable.
+
+======================================================================
+16. PLAYING XI RECOMMENDATION
+======================================================================
+
+The recommendation feature creates an eleven-player recommendation from
+delivery-level performance.
+
+Scoring formula:
+
+    Player Score = Batting Runs + (Wickets x 20)
+
+Process:
+
+1. Calculate batting runs.
+2. Calculate wickets.
+3. Calculate balls faced and balls bowled.
+4. Calculate player scores.
+5. Sort players by score.
+6. Select the top 11 players.
+7. Recommend a captain.
+8. Recommend a vice-captain.
+
+The recommendation is clearly described as historical-form guidance, not
+an official IPL lineup or guaranteed fantasy prediction.
+
+======================================================================
+17. MACHINE-LEARNING PREDICTION
+======================================================================
+
+The project includes a match-outcome prediction pipeline.
+
+Model:
+
+- Logistic Regression
+
+Features:
+
+- Team 1
+- Team 2
+- Venue
+- Toss winner
+- Toss decision
+
+Categorical values are transformed using OneHotEncoder.
+
+Pipeline:
+
+    ColumnTransformer
+        |
+    OneHotEncoder
+        |
+    LogisticRegression
+
+Target:
+
+- 1 means Team 1 wins.
+- 0 means Team 2 wins.
+
+Training process:
+
+1. Load completed matches.
+2. Order matches chronologically.
+3. Build the feature dataset.
+4. Use a chronological 80/20 split.
+5. Check that both outcome classes are present.
+6. Train Logistic Regression.
+7. Generate test predictions.
+8. Calculate evaluation metrics.
+9. Save the trained model.
+10. Save model metadata.
+
+Metrics:
+
+- Accuracy
+- Precision
+- Recall
+- F1 score
+- ROC-AUC when possible
+
+Artifacts:
+
+- artifacts/match_outcome.joblib
+- artifacts/match_outcome.json
+
+Training command:
+
+    python manage.py train_outcome_model
+
+Prediction inputs:
+
+- Team 1
+- Team 2
+- Venue
+- Toss winner
+- Toss decision
+
+Prediction output:
+
+- Team 1 probability
+- Team 2 probability
+
+Safeguards:
+
+- Minimum of 10 completed matches.
+- Training set must contain both classes.
+- Test set must contain both classes.
+- Prediction fails clearly if no trained artifact exists.
+
+======================================================================
+18. DEMO DATA
+======================================================================
+
+Command:
+
+    python manage.py seed_demo_data
+
+The command creates:
+
+- Four teams.
+- Three venues.
+- Eight players.
+- One demo season.
+- Eighteen demo matches.
+- Delivery-level data.
+
+The command is idempotent and uses get_or_create and update_or_create.
+
+The demo data is synthetic and is intended for:
+
+- Testing.
+- Demonstration.
+- UI development.
+- Import testing.
+- Machine-learning workflow testing.
+
+It must not be presented as official IPL historical data.
+
+======================================================================
+19. ADMINISTRATOR PANEL
+======================================================================
+
+The administrator panel uses Django's built-in admin system with custom
+templates and CSS.
+
+Admin dashboard features:
+
+- Matches count.
+- Deliveries count.
+- Players count.
+- Teams count.
+- Imports count.
+- Predictions count.
+- Administration welcome section.
+- Data operations section.
+- Quick-action links.
+- Django model modules.
+
+Registered models:
+
+- Team
+- Player
+- Venue
+- Season
+- Match
+- Delivery
+- DatasetImport
+- PredictionRecord
+
+Admin functionality:
+
+- Add records.
+- Edit records.
+- Delete records.
+- Search records.
+- Filter records.
+- Autocomplete relationships.
+- Date hierarchy.
+- Read-only fields.
+- Pagination.
+- User and permission management.
+
+======================================================================
+20. ADMIN UI DESIGN
+======================================================================
+
+The admin interface was redesigned independently from the user-facing
+analytics pages.
+
+Header:
+
+- IPL Insights branding.
+- Administration label.
+- Administrator account menu.
+- Change password option.
+- Secure sign-out.
+
+Sidebar:
+
+- Dark navy background.
+- Analytics group.
+- Authentication and authorization group.
+- Bootstrap Icons.
+- Active navigation state.
+- Hover state.
+- Search/filter field.
+- Controlled scrolling.
+
+Page layout:
+
+- Fixed header height.
+- Consistent sidebar width.
+- Responsive content width.
+- Breadcrumbs.
+- Page titles.
+- White cards.
+- Consistent borders.
+- Compact spacing.
+
+Buttons:
+
+- Blue for primary actions.
+- Neutral for secondary actions.
+- Red for destructive actions.
+- Green for success messages.
+
+Forms:
+
+- Consistent labels.
+- Standard input heights.
+- Neutral borders.
+- Blue focus rings.
+- White controls.
+- Compact form rows.
+- Responsive submit controls.
+
+Tables:
+
+- Readable headers.
+- Subtle row separators.
+- Compact cell padding.
+- Blue links.
+- Responsive overflow when required.
+
+Duplicate Add buttons were removed from model list pages while preserving
+legitimate related-object plus controls in forms.
+
+======================================================================
+21. RESPONSIVE DESIGN
+======================================================================
+
+Desktop:
+
+- Sidebar remains visible.
+- Main content begins directly after the sidebar.
+- Dashboard cards use a responsive grid.
+- Forms use the available content width.
+- Header controls remain aligned.
+
+Tablet:
+
+- Sidebar becomes a top navigation region.
+- Content uses the available width.
+- Cards reduce their column count.
+- Forms remain inside the viewport.
+
+Mobile:
+
+- Header controls are compact.
+- Sidebar is vertically stacked.
+- Page action buttons become full-width.
+- Dashboard cards use a two-column layout.
+- Submit buttons stack vertically.
+- Tables scroll horizontally only where necessary.
+- Unwanted page-level horizontal scrolling is prevented.
+
+======================================================================
+22. TESTING AND VALIDATION
+======================================================================
+
+The project contains 13 automated tests.
+
+Covered areas:
+
+1. Dashboard requires login.
+2. Dashboard uses database metrics.
+3. Delivery import safely rejects unknown matches.
+4. Recommendation page is database-backed.
+5. Logout uses POST and redirects.
+6. Staff login redirects to admin.
+7. Normal login redirects to dashboard.
+8. Staff can open admin panel.
+9. Staff cannot open user panel.
+10. Normal users cannot open admin panel.
+11. Password change requires login.
+12. Admin dashboard displays live summary data.
+13. Admin CRUD pages render.
+
+Validation commands:
+
+    python manage.py check
+    python manage.py test
+
+Latest validation:
+
+    System check identified no issues.
+    Ran 13 tests.
+    OK
+
+Browser validation included:
+
+- Admin dashboard.
+- Match list page.
+- Delivery list page.
+- Add Delivery form.
+- Change/add form layout.
+- Account dropdown.
+- Related-object controls.
+- Desktop layout.
+- Tablet layout.
+- Mobile layout.
+- Horizontal-overflow checks.
+
+======================================================================
+23. FOURTEEN-WEEK DEVELOPMENT REPORT
+======================================================================
+
+WEEK 1 - PROJECT PLANNING AND REQUIREMENT ANALYSIS
+
+Activities:
+
+- Studied the IPL analytics requirements.
+- Identified user and administrator roles.
+- Defined the difference between user and admin panels.
+- Listed required analytics features.
+- Planned database entities.
+- Planned CSV import requirements.
+- Planned machine-learning requirements.
+
+Output:
+
+- System scope.
+- Role architecture.
+- Feature list.
+- Technology selection.
+
+WEEK 2 - DJANGO PROJECT SETUP
+
+Activities:
+
+- Created the Django project.
+- Created the analytics application.
+- Configured SQLite.
+- Configured templates and static files.
+- Added authentication routes.
+- Added admin routing.
+- Added project dependencies.
+
+Output:
+
+- Working Django project.
+- Initial application structure.
+- Initial URL routing.
+- Development server.
+
+WEEK 3 - DATABASE AND DATA MODELING
+
+Activities:
+
+- Designed normalized models.
+- Created Team, Player, Venue, Season, Match, and Delivery models.
+- Created DatasetImport and PredictionRecord models.
+- Added foreign-key relationships.
+- Added indexes and validators.
+- Created and applied migrations.
+
+Output:
+
+- Normalized relational database.
+- Initial migration.
+- Core IPL data model.
+
+WEEK 4 - AUTHENTICATION AND USER REGISTRATION
+
+Activities:
+
+- Implemented registration.
+- Implemented login.
+- Implemented logout.
+- Added password change pages.
+- Added role-aware redirects.
+- Added access-denied handling.
+- Added staff and normal-user separation.
+
+Output:
+
+- Authentication workflow.
+- Separate login destinations.
+- Protected user and admin routes.
+
+WEEK 5 - INITIAL USER DASHBOARD
+
+Activities:
+
+- Created the user dashboard.
+- Added live database metrics.
+- Added season filtering.
+- Added match lists.
+- Added team-win aggregations.
+- Added chart data.
+- Added responsive page structure.
+
+Output:
+
+- Functional dashboard.
+- Initial analytics summary.
+- Database-backed metrics.
+
+WEEK 6 - MATCH AND SEASON ANALYTICS
+
+Activities:
+
+- Added Match Explorer.
+- Added team search.
+- Added Season Insights.
+- Added season filtering.
+- Added charts and aggregations.
+
+Output:
+
+- Searchable match explorer.
+- Season comparison functionality.
+- Interactive analytics pages.
+
+WEEK 7 - VENUE, TEAM, AND PLAYER ANALYTICS
+
+Activities:
+
+- Added Venue Impact.
+- Added Head-to-Head comparison.
+- Added Player Tracker.
+- Added batting calculations.
+- Added bowling calculations.
+- Added unavailable-data states.
+
+Output:
+
+- Venue analysis.
+- Team comparison.
+- Player tracking.
+
+WEEK 8 - CSV IMPORT SYSTEM
+
+Activities:
+
+- Implemented match CSV import.
+- Implemented delivery CSV import.
+- Added required-column checks.
+- Added invalid-row handling.
+- Added duplicate-safe updates.
+- Added file-size validation.
+- Added import tracking.
+- Added transactions.
+
+Output:
+
+- Data-ingestion workflow.
+- Import status records.
+- Error and rejection reporting.
+
+WEEK 9 - DEMO DATA AND CAP TRACKING
+
+Activities:
+
+- Created seed_demo_data command.
+- Added deterministic demo teams, players, venues, matches, and deliveries.
+- Made data seeding idempotent.
+- Added Orange Cap calculations.
+- Added Purple Cap calculations.
+- Added charts and season filters.
+
+Output:
+
+- Repeatable local test data.
+- Cap-tracking analytics.
+- Delivery-level reporting.
+
+WEEK 10 - MACHINE-LEARNING PREDICTION
+
+Activities:
+
+- Created the outcome-model pipeline.
+- Added categorical encoding.
+- Added Logistic Regression.
+- Added chronological splitting.
+- Added evaluation metrics.
+- Added Joblib artifact persistence.
+- Added training management command.
+- Added insufficient-data safeguards.
+
+Output:
+
+- Match-outcome prediction.
+- Saved model artifact.
+- Saved model metadata.
+- Training and prediction workflow.
+
+WEEK 11 - RECOMMENDATION SYSTEM
+
+Activities:
+
+- Added the recommendation page.
+- Created player performance scoring.
+- Added team filtering.
+- Selected the top 11 players.
+- Added captain and vice-captain recommendations.
+- Added transparent score explanations.
+- Added insufficient-player handling.
+
+Output:
+
+- Playing-XI recommendation.
+- Explainable player ranking.
+- Historical-form guidance.
+
+WEEK 12 - ADMIN PANEL FUNCTIONALITY
+
+Activities:
+
+- Registered all models in Django admin.
+- Added list displays.
+- Added searches and filters.
+- Added autocomplete fields.
+- Added date hierarchy.
+- Added read-only fields.
+- Created the admin dashboard.
+- Added live summary cards.
+- Added quick actions.
+
+Output:
+
+- Administrator control center.
+- Complete CRUD functionality.
+- Improved data management.
+
+WEEK 13 - ADMIN UI AND RESPONSIVE REDESIGN
+
+Activities:
+
+- Reworked the admin sidebar.
+- Added Bootstrap Icons.
+- Added active navigation states.
+- Redesigned spacing.
+- Standardized cards and tables.
+- Improved form controls.
+- Added account dropdown.
+- Added responsive layouts.
+- Removed duplicate Add buttons.
+- Standardized blue primary actions.
+- Improved success and error states.
+
+Output:
+
+- Professional administration interface.
+- Consistent visual system.
+- Improved desktop, tablet, and mobile layouts.
+
+WEEK 14 - TESTING, VALIDATION, AND DOCUMENTATION
+
+Activities:
+
+- Ran Django system checks.
+- Ran automated tests.
+- Tested authentication and role isolation.
+- Tested the admin dashboard.
+- Tested model list pages.
+- Tested add and change forms.
+- Tested delivery relationship controls.
+- Tested account dropdown.
+- Tested responsive widths.
+- Checked horizontal overflow.
+- Reviewed limitations and future enhancements.
+- Prepared this project report.
+
+Output:
+
+- Stable project.
+- 13 passing automated tests.
+- No Django system-check errors.
+- Complete project documentation.
+
+======================================================================
+24. PROJECT STRENGTHS
+======================================================================
+
+- Clear separation between users and administrators.
+- Normalized database design.
+- Live database-backed metrics.
+- Transactional CSV imports.
+- Duplicate-safe data ingestion.
+- Explainable recommendation scoring.
+- Chronological ML evaluation.
+- Stored prediction history.
+- Strong Django admin integration.
+- Responsive interfaces.
+- Automated testing.
+- Explicit insufficient-data handling.
+- Repeatable demo-data generation.
+- Consistent administrator design system.
+
+======================================================================
+25. CURRENT LIMITATIONS
+======================================================================
+
+- Demo data is synthetic.
+- The outcome model uses a limited set of categorical features.
+- Advanced player-form features are not included.
+- Weather, pitch, injuries, and venue conditions are not included.
+- A separate score-regression model is not implemented.
+- Player roles are not fully represented in the database.
+- Recommendation scoring is intentionally simple.
+- SQLite is suitable for development but not high-volume production.
+- DEBUG is enabled for local development.
+- Production requires a secure secret key and host configuration.
+- Real IPL data requires validation and appropriate licensing.
+- Bootstrap assets currently use a CDN.
+- Advanced audit logging can be added in future versions.
+
+======================================================================
+26. FUTURE ENHANCEMENTS
+======================================================================
+
+Data:
+
+- Team aliases and historical team names.
+- Player roles and career metadata.
+- Match officials.
+- Innings summaries.
+- Weather and pitch information.
+
+Machine learning:
+
+- Score prediction regression.
+- Player-performance prediction.
+- Team-strength ratings.
+- Feature-importance reporting.
+- Cross-validation.
+- Model comparison.
+- Model versioning.
+- Confidence explanations.
+
+Analytics:
+
+- Powerplay and death-over analysis.
+- Strike-rate trends.
+- Bowling economy trends.
+- Player-versus-player comparisons.
+- Venue-specific combinations.
+- Win-probability charts by match phase.
+
+Production:
+
+- PostgreSQL migration.
+- Cloud storage for CSV files.
+- Background import jobs.
+- Docker deployment.
+- CI/CD integration.
+- Production security configuration.
+- Monitoring and logging.
+- Advanced role permissions.
+
+======================================================================
+27. LOCAL SETUP INSTRUCTIONS
+======================================================================
+
+Create a virtual environment:
+
+    python -m venv .venv
+
+Activate it in PowerShell:
+
+    .venv\Scripts\Activate.ps1
+
+Install dependencies:
+
+    pip install -r requirements.txt
+
+Apply migrations:
+
+    python manage.py migrate
+
+Create an administrator:
+
+    python manage.py createsuperuser
+
+Start the development server:
+
+    python manage.py runserver
+
+Load demonstration data:
+
+    python manage.py seed_demo_data
+
+Train the outcome model:
+
+    python manage.py train_outcome_model
+
+Run validation:
+
+    python manage.py check
+    python manage.py test
+
+Main URLs:
+
+    User dashboard:
+    http://127.0.0.1:8001/
+
+    Login:
+    http://127.0.0.1:8001/login/
+
+    Admin panel:
+    http://127.0.0.1:8001/admin/
+
+    Data import:
+    http://127.0.0.1:8001/import/
+
+======================================================================
+28. FINAL PROJECT RESULT
+======================================================================
+
+The completed project is a full IPL analytics and prediction platform
+that combines:
+
+- Authentication.
+- User registration.
+- Role-based access.
+- Separate user and admin panels.
+- Match analytics.
+- Season insights.
+- Venue analysis.
+- Head-to-head comparison.
+- Player tracking.
+- Orange Cap and Purple Cap tracking.
+- CSV import.
+- Demo-data seeding.
+- Machine-learning match prediction.
+- Prediction history.
+- Player recommendations.
+- Django admin CRUD.
+- Responsive layouts.
+- Professional admin design.
+- Automated testing.
+
+The application demonstrates how a Django web application can combine
+database management, data ingestion, analytics, visualization, machine
+learning, recommendation logic, authentication, and professional UI
+design in one complete project.
+
+======================================================================
+29. COMPLETE USER SITE DOCUMENTATION
+======================================================================
+
+The user site is the authenticated analytics workspace for ordinary
+registered users. It is intentionally separate from the administration
+interface.
+
+USER SITE LAYOUT
+----------------
+
+The user site uses a shared template shell:
+
+- templates/base.html
+- static/css/app.css
+- static/js/app.js
+
+The shared layout contains:
+
+- Responsive left sidebar.
+- IPL Insights project branding.
+- Workspace navigation.
+- Active-page highlighting.
+- Sidebar scrolling.
+- Mobile navigation toggle.
+- Main page header.
+- Logged-in username menu.
+- Change password option.
+- Admin panel link for staff users.
+- POST-based sign-out form.
+- Light and dark theme toggle.
+- Responsive content container.
+- Footer.
+
+USER SIDEBAR NAVIGATION
+-----------------------
+
+The user sidebar includes:
+
+- Dashboard
+- Insights
+- Venues
+- Head-to-head
+- Players
+- Caps
+- Recommend
+- Explorer
+- Predict
+- History
+- Data for staff-enabled users
+
+Every item uses Bootstrap Icons and has an active state based on the
+current request path.
+
+USER DASHBOARD
+-------------
+
+URL:
+
+    /
+
+Template:
+
+    templates/analytics/dashboard.html
+
+The dashboard:
+
+- Requires a normal authenticated user.
+- Displays the total number of matches.
+- Displays the number of seasons.
+- Displays the number of teams.
+- Displays the number of venues.
+- Allows filtering by season.
+- Displays match records.
+- Displays team win summaries.
+- Provides chart data for the frontend.
+
+The dashboard values are calculated from the database on each request.
+The dashboard does not use hardcoded business statistics.
+
+ABOUT PAGE
+----------
+
+URL:
+
+    /about/
+
+Template:
+
+    templates/analytics/about.html
+
+The About page explains the purpose of the IPL analytics application and
+its main capabilities.
+
+MATCH EXPLORER
+--------------
+
+URL:
+
+    /explorer/
+
+Template:
+
+    templates/analytics/explorer.html
+
+Features:
+
+- Search by team name.
+- Search across team1 and team2.
+- Display match date.
+- Display season.
+- Display venue.
+- Display winner.
+- Limit displayed records to keep the page usable.
+
+SEASON INSIGHTS
+---------------
+
+URL:
+
+    /insights/
+
+Template:
+
+    templates/analytics/insights.html
+
+Features:
+
+- Select a season.
+- Calculate season match totals.
+- Aggregate team wins.
+- Display season-based summaries.
+- Display charts.
+- Show an empty state when data is unavailable.
+
+VENUE IMPACT
+------------
+
+URL:
+
+    /venues/
+
+Template:
+
+    templates/analytics/venues.html
+
+Features:
+
+- Venue filtering.
+- Match counts by venue.
+- Team and winner aggregation.
+- Venue performance summaries.
+- Venue charts.
+- Explicit no-data messaging.
+
+HEAD-TO-HEAD
+------------
+
+URL:
+
+    /head-to-head/
+
+Template:
+
+    templates/analytics/head_to_head.html
+
+Features:
+
+- Select two teams.
+- Count total matches.
+- Count team1 wins.
+- Count team2 wins.
+- Count undecided matches.
+- Display matching historical records.
+- Prevent invalid or incomplete comparisons.
+
+PLAYER TRACKER
+--------------
+
+URL:
+
+    /players/
+
+Template:
+
+    templates/analytics/players.html
+
+Features:
+
+- Select a player.
+- Calculate batting totals.
+- Calculate balls faced.
+- Calculate bowling wickets.
+- Calculate bowling runs.
+- Group statistics by season.
+- Display separate batting and bowling sections.
+
+CAP TRACKER
+-----------
+
+URL:
+
+    /caps/
+
+Template:
+
+    templates/analytics/caps.html
+
+Features:
+
+- Filter by season.
+- Calculate Orange Cap rankings.
+- Calculate Purple Cap rankings.
+- Display batting runs.
+- Display wickets.
+- Display runs conceded.
+- Display balls.
+- Display charts.
+- Show a clear message when delivery data has not been imported.
+
+RECOMMENDATIONS
+---------------
+
+URL:
+
+    /recommendations/
+
+Template:
+
+    templates/analytics/recommendations.html
+
+Features:
+
+- Filter players by team.
+- Calculate a transparent player score.
+- Select the top 11 players.
+- Display recommended captain.
+- Display recommended vice-captain.
+- Display score explanation.
+- Display eligible-player count.
+- Warn when fewer than 11 players are available.
+
+The recommendation is based on historical imported data and is not
+presented as an official playing XI.
+
+PREDICTION WORKSPACE
+--------------------
+
+URL:
+
+    /predict/
+
+Template:
+
+    templates/analytics/predict.html
+
+Features:
+
+- Select Team 1.
+- Select Team 2.
+- Select venue.
+- Select toss winner.
+- Select toss decision.
+- Submit an outcome prediction.
+- Display Team 1 probability.
+- Display Team 2 probability.
+- Store the prediction in PredictionRecord.
+- Show an error when the model has not been trained.
+
+PREDICTION HISTORY
+------------------
+
+URL:
+
+    /history/
+
+Template:
+
+    templates/analytics/history.html
+
+Features:
+
+- Display predictions belonging to the logged-in user.
+- Display prediction type.
+- Display input values.
+- Display result values.
+- Display creation time.
+- Keep each user's prediction records isolated.
+
+DATA MANAGEMENT PAGE
+--------------------
+
+URL:
+
+    /import/
+
+Template:
+
+    templates/analytics/import.html
+
+Access:
+
+- Authenticated staff users only.
+
+Features:
+
+- Select match or delivery dataset type.
+- Upload CSV files.
+- Validate file size.
+- Validate required columns.
+- Import records transactionally.
+- Display recent import operations.
+- Display processed rows.
+- Display rejected rows.
+- Display success and failure messages.
+
+PASSWORD PAGES
+--------------
+
+URLs:
+
+    /password-change/
+    /password-change/done/
+
+Templates:
+
+    templates/registration/password_change_form.html
+    templates/registration/password_change_done.html
+
+The password workflow uses Django's built-in password validation and
+authentication mechanisms.
+
+ACCESS-DENIED PAGE
+------------------
+
+URL:
+
+    /access-denied/
+
+Template:
+
+    templates/registration/access_denied.html
+
+This page is shown when a staff user tries to access a normal-user
+analytics page.
+
+======================================================================
+30. COMPLETE URL INVENTORY
+======================================================================
+
+Public and authentication URLs:
+
+    /about/
+    /login/
+    /register/
+    /logout/
+    /password-change/
+    /password-change/done/
+    /access-denied/
+
+Normal user analytics URLs:
+
+    /
+    /explorer/
+    /insights/
+    /venues/
+    /head-to-head/
+    /players/
+    /caps/
+    /recommendations/
+    /predict/
+    /history/
+
+Staff-only application URL:
+
+    /import/
+
+Django administration:
+
+    /admin/
+
+Admin model URLs are generated by Django from registered ModelAdmin
+classes. They include list, add, change, delete, search, filter, and
+pagination operations.
+
+======================================================================
+31. COMPLETE DATABASE RELATIONSHIPS
+======================================================================
+
+Team relationships:
+
+- Team has many matches as team1.
+- Team has many matches as team2.
+- Team has many tosses won.
+- Team has many wins.
+- Team has many delivery records as batting team.
+- Team can have many players.
+
+Player relationships:
+
+- Player belongs optionally to one team.
+- Player has many balls faced as batter.
+- Player has many balls bowled as bowler.
+- Player can be player of the match.
+
+Venue relationships:
+
+- Venue is related to many matches.
+- Deleting a venue sets related match venue values to null.
+
+Season relationships:
+
+- Season contains many matches.
+- Deleting a season is protected when matches exist.
+
+Match relationships:
+
+- Match belongs to one season.
+- Match belongs to team1.
+- Match belongs to team2.
+- Match may have a venue.
+- Match may have a toss winner.
+- Match may have a winner.
+- Match may have a player of the match.
+- Match has many deliveries.
+
+Delivery relationships:
+
+- Delivery belongs to one match.
+- Delivery references one batter.
+- Delivery references one bowler.
+- Delivery references one batting team.
+- Deleting a match deletes its deliveries.
+
+DatasetImport relationships:
+
+- DatasetImport may reference the user who created it.
+- Deleting the user sets created_by to null.
+
+PredictionRecord relationships:
+
+- PredictionRecord belongs to one user.
+- Deleting the user deletes that user's prediction records.
+
+======================================================================
+32. COMPLETE END-TO-END DATA FLOW
+======================================================================
+
+MATCH DATA FLOW
+---------------
+
+1. Administrator uploads a match CSV.
+2. The import view validates the file.
+3. Required headers are checked.
+4. Seasons are created or found.
+5. Teams are created or found.
+6. Venues are created or found.
+7. Matches are inserted or updated.
+8. DatasetImport records the result.
+9. User dashboard queries the new match data.
+10. Analytics pages aggregate the records.
+11. The machine-learning pipeline can use completed matches.
+
+DELIVERY DATA FLOW
+------------------
+
+1. Administrator uploads a delivery CSV.
+2. The importer validates the delivery headers.
+3. Each delivery is linked to an existing match.
+4. Players and batting teams are created or found.
+5. Numeric and boolean values are converted.
+6. Delivery rows are inserted or updated.
+7. Invalid rows are counted as rejected.
+8. DatasetImport stores the operation result.
+9. Player, cap, and recommendation pages query deliveries.
+10. Delivery records become available to the admin panel.
+
+PREDICTION DATA FLOW
+--------------------
+
+1. Completed match records are collected.
+2. Match features are extracted.
+3. Historical rows are sorted chronologically.
+4. The model is trained using an 80/20 split.
+5. The model is stored as a Joblib artifact.
+6. A user submits prediction inputs.
+7. The stored pipeline encodes the categorical inputs.
+8. The model generates probabilities.
+9. The result is displayed to the user.
+10. Inputs and outputs are saved in PredictionRecord.
+11. The user can view the record in Prediction History.
+
+======================================================================
+33. USER AND ADMIN PANEL DIFFERENCES
+======================================================================
+
+USER PANEL:
+
+- Designed for analytics consumption.
+- Uses the normal user role.
+- Shows charts and summaries.
+- Provides search and comparison.
+- Provides match prediction.
+- Provides recommendation guidance.
+- Does not expose database CRUD controls.
+- Does not expose Django admin controls.
+
+ADMIN PANEL:
+
+- Designed for data and system management.
+- Uses staff and superuser roles.
+- Provides complete CRUD controls.
+- Provides CSV import tracking.
+- Provides user and permission management.
+- Provides search, filters, and autocomplete.
+- Provides model-level administration.
+- Provides system summary cards.
+- Does not serve as the normal analytics workspace.
+
+======================================================================
+34. FRONTEND FILE ORGANIZATION
+======================================================================
+
+Shared user shell:
+
+- templates/base.html
+- static/css/app.css
+- static/js/app.js
+
+User pages:
+
+- templates/analytics/dashboard.html
+- templates/analytics/insights.html
+- templates/analytics/venues.html
+- templates/analytics/head_to_head.html
+- templates/analytics/players.html
+- templates/analytics/caps.html
+- templates/analytics/recommendations.html
+- templates/analytics/explorer.html
+- templates/analytics/predict.html
+- templates/analytics/history.html
+- templates/analytics/import.html
+- templates/analytics/about.html
+
+Authentication pages:
+
+- templates/registration/login.html
+- templates/registration/register.html
+- templates/registration/access_denied.html
+- templates/registration/password_change_form.html
+- templates/registration/password_change_done.html
+
+Admin shell:
+
+- templates/admin/base_site.html
+- templates/admin/index.html
+- templates/admin/change_list.html
+- templates/admin/change_form.html
+
+Admin styles:
+
+- static/css/admin.css
+- static/css/admin-polish.css
+- static/css/admin-modern.css
+
+======================================================================
+35. SECURITY AND DATA-INTEGRITY FEATURES
+======================================================================
+
+Authentication:
+
+- Django authentication backend.
+- Password validation.
+- Login-required views.
+- Staff-only access checks.
+- Role-aware redirects.
+
+CSRF:
+
+- CSRF protection is enabled through Django middleware.
+- Logout forms use POST and include CSRF tokens.
+- Data forms use Django's CSRF protection.
+
+Data integrity:
+
+- Unique external match IDs.
+- Unique team names.
+- Unique venue names.
+- Unique season years.
+- Protected season and team relationships.
+- Cascading delivery deletion when a match is removed.
+- Nullable relationships where historical data may be incomplete.
+- Transactional imports.
+- Validation of positive innings values.
+
+File handling:
+
+- CSV extension validation.
+- File size limit.
+- Required-column validation.
+- UTF-8-sig decoding support.
+- Rejected-row reporting.
+
+======================================================================
+36. PROJECT EXECUTION WORKFLOW
+======================================================================
+
+Typical administrator workflow:
+
+1. Log in using a staff account.
+2. Open the admin dashboard.
+3. Review current database summary cards.
+4. Add or import teams, venues, seasons, and matches.
+5. Import delivery-level data.
+6. Review DatasetImport status.
+7. Search or filter imported records.
+8. Correct invalid records through CRUD pages.
+9. Train the outcome model.
+10. Review prediction records.
+
+Typical normal-user workflow:
+
+1. Register an account.
+2. Log in.
+3. Open the dashboard.
+4. Filter by season.
+5. Explore matches.
+6. Review season and venue insights.
+7. Compare teams.
+8. Review player and cap statistics.
+9. Open the recommendation page.
+10. Submit a match prediction.
+11. Review prediction history.
+12. Change password or sign out.
+
+======================================================================
+37. COMPLETE REPORT CONCLUSION
+======================================================================
+
+The IPL Analytics & Prediction System is not only an administrator
+interface. It is a complete data-driven web application containing:
+
+- A public and authentication layer.
+- A protected user analytics site.
+- A separate administrator control center.
+- A normalized cricket database.
+- Match-level and delivery-level data ingestion.
+- Interactive analytics pages.
+- Player and team performance calculations.
+- Cap tracking.
+- A transparent recommendation system.
+- A machine-learning outcome pipeline.
+- Prediction history.
+- Responsive frontend layouts.
+- Secure role isolation.
+- Django CRUD administration.
+- Automated testing and validation.
+
+The administrator interface manages the records that power the user
+site. The user site consumes those records through Django ORM queries
+and presents them as dashboards, tables, charts, recommendations, and
+predictions.
+
+The complete architecture therefore follows this lifecycle:
+
+    Administrator manages or imports data
+                |
+                v
+          SQLite database
+                |
+                v
+        Django ORM and services
+                |
+       +--------+---------+
+       |                  |
+       v                  v
+ User analytics site   ML pipeline
+       |                  |
+       v                  v
+ Charts, reports,     Prediction artifact
+ recommendations,         |
+ and history              v
+                    Outcome probabilities
+
+This makes the project a complete IPL analytics and prediction platform
+rather than an isolated dashboard or admin interface.
+
+END OF REPORT

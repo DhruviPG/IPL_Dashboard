@@ -1,0 +1,8 @@
+{% extends "admin/change_form.html" %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><p class="admin-eyebrow">RECORD MANAGEMENT</p><h1>{% if add %}Add {{ opts.verbose_name }}{% else %}Change {{ opts.verbose_name }}{% endif %}</h1></div>
+  <a class="admin-back-link" href="../">Back to {{ opts.verbose_name_plural }}</a>
+</div>
+{{ block.super }}
+{% endblock %}

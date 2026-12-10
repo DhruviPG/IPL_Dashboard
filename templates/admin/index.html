@@ -1,0 +1,35 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+{% block nav-sidebar %}
+  {% if is_nav_sidebar_enabled %}
+    {% include "admin/nav_sidebar.html" %}
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="admin-welcome">
+  <div>
+    <p class="admin-eyebrow">CONTROL CENTER</p>
+    <h1>Administration dashboard</h1>
+    <p>Manage imported cricket data, users, predictions, and system records.</p>
+  </div>
+  <span class="admin-scope-label">Administrator access only</span>
+</div>
+<div class="admin-stat-grid">
+  <div class="admin-stat"><span>Matches</span><strong>{{ admin_summary.matches }}</strong><small>Imported records</small></div>
+  <div class="admin-stat"><span>Deliveries</span><strong>{{ admin_summary.deliveries }}</strong><small>Ball-by-ball records</small></div>
+  <div class="admin-stat"><span>Players</span><strong>{{ admin_summary.players }}</strong><small>Tracked players</small></div>
+  <div class="admin-stat"><span>Teams</span><strong>{{ admin_summary.teams }}</strong><small>Registered teams</small></div>
+  <div class="admin-stat"><span>Imports</span><strong>{{ admin_summary.imports }}</strong><small>Dataset operations</small></div>
+  <div class="admin-stat"><span>Predictions</span><strong>{{ admin_summary.predictions }}</strong><small>Saved predictions</small></div>
+</div>
+<div class="admin-section-intro"><p class="admin-eyebrow">DATA OPERATIONS</p><h2>Manage your analytics workspace</h2><p>Use the sections below to maintain the data that powers the IPL Insights user panel.</p></div>
+<div class="admin-quick-actions">
+  <div><p class="admin-eyebrow">QUICK ACTIONS</p><h2>Common operations</h2></div>
+  <div class="admin-action-links">
+    <a href="/import/">Open data management</a>
+    <a href="{% url 'admin:analytics_match_add' %}">Add match</a>
+    <a href="{% url 'admin:analytics_team_changelist' %}">Manage teams</a>
+    <a href="{% url 'admin:analytics_datasetimport_changelist' %}">Review imports</a>
+  </div>
+</div>
+{% endblock %}

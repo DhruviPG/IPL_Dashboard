@@ -1,0 +1,33 @@
+{% load i18n %}
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="{% translate 'Toggle navigation' %}"></button>
+<button class="admin-sidebar-overlay" type="button" aria-label="{% translate 'Close navigation' %}"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+  <a class="admin-sidebar-brand" href="{% url 'admin:index' %}">
+    <span class="admin-sidebar-mark">IPL</span>
+    <span class="admin-sidebar-brand-name">Insights</span>
+    <small>Administration</small>
+  </a>
+  <div class="admin-sidebar-label">WORKSPACE</div>
+  <div class="admin-sidebar-scroll">
+    <input type="search" id="nav-filter"
+           placeholder="{% translate 'Start typing to filter…' %}"
+           aria-label="{% translate 'Filter navigation items' %}">
+    {% include 'admin/app_list.html' with app_list=available_apps show_changelinks=False %}
+  </div>
+  <div class="admin-sidebar-footer">
+    <div class="admin-sidebar-user">
+      <span class="admin-sidebar-avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+      <span class="admin-sidebar-user-meta">
+        <span class="admin-sidebar-user-name" title="{{ user.username }}">{{ user.username }}</span>
+        <span class="admin-sidebar-user-role">Administrator</span>
+      </span>
+    </div>
+    <form method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button class="admin-sidebar-signout" type="submit">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        <span>Sign out</span>
+      </button>
+    </form>
+  </div>
+</nav>

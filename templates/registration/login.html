@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Sign in · IPL Insights{% endblock %}{% block content %}
+<div class="auth-card card p-4 mx-auto">
+    <h1 class="h3">Welcome back</h1>
+    <form method="post">{% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {{ form.as_p }}
+        <button class="btn btn-primary w-100">Sign in</button>
+    </form>
+</div>{% endblock %}
